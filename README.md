@@ -1,31 +1,46 @@
-﻿# TaskFlow - Full-Stack MERN Project & Task Management Platform
+﻿# TaskFlow — Full-Stack MERN Project & Task Management Platform
 
-TaskFlow is a full-stack project and task management web application built with the MERN stack (MongoDB, Express.js, React, Node.js). Teams and individuals can organize projects, manage tasks on an interactive Kanban board, track deadlines and priorities, collaborate via comments, and monitor workspace metrics on an analytics dashboard.
+TaskFlow is a full-stack project and task management web application built with the MERN stack (MongoDB, Express.js, React, Node.js). Teams and individuals can organize projects, manage tasks on an interactive Kanban board, track deadlines and priorities, collaborate via comments, and monitor workspace metrics on a real-time analytics dashboard.
 
-## Core Features
-- **Authentication & Session Security:** bcrypt password hashing, stateless JWT tokens in HttpOnly cookies, double-submit CSRF protection (XSRF-TOKEN + X-CSRF-Token), Joi validation, and project-level ownership/membership authorization.
-- **Project Management:** Create, update, and delete projects with custom keys (WEB, PLT), auto-incrementing task keys (WEB-1), email collaborator invites, and cascade deletion.
-- **Kanban Board & Task Management:** Interactive 3-column Kanban board (To Do, In Progress, Completed) with HTML5 drag-and-drop, priority levels (low, medium, high, urgent), due dates, overdue alerts, and assignees.
-- **Search & Filtering:** Live keyword search plus filtering by priority, assignee, status, and overdue status.
-- **Dashboard & Analytics:** Summary cards, status/priority distribution bars, per-project progress bars, and upcoming deadlines.
-- **Task Comments:** Threaded per-task discussions with author editing and deletion.
+## Features and Functionality
 
-## Tech Stack
+- **Authentication & Session Security:** `bcrypt` password hashing, stateless JWT access tokens stored in `HttpOnly` cookies, double-submit CSRF protection (`XSRF-TOKEN` cookie + `X-CSRF-Token` request header), Joi request validation, and project-level ownership/membership authorization guards.
+- **Project Management:** Create, update, and delete projects with custom keys (`WEB`, `PLT`), auto-incrementing task keys (`WEB-1`, `WEB-2`), email collaborator invites, and cascade deletion of child tasks and comments.
+- **Interactive Kanban Board & Task Management:** 3-column Kanban board (**To Do**, **In Progress**, **Completed**) with HTML5 drag-and-drop, optimistic UI updates, priority levels (`low`, `medium`, `high`, `urgent`), due dates with overdue alerts, and team member assignments.
+- **Search & Multi-Criteria Filtering:** Real-time keyword search combined with filtering by priority, assignee, status, and overdue status.
+- **Dashboard & Analytics:** Workspace KPI cards (Total Projects, Total Tasks, Completed, In Progress, Pending, Overdue), task distribution bars by status and priority, per-project completion bars, and upcoming deadline tracking.
+- **Task Comments:** Threaded per-task discussions with author-only editing and author/admin deletion.
+
+## Technologies Used
+
 - **Frontend:** React 19, Vite, Tailwind CSS v4, React Router DOM, Axios, Lucide Icons
 - **Backend:** Node.js, Express.js, Mongoose ODM, Joi, Helmet, Express Rate Limit, Cookie Parser
 - **Database:** MongoDB (with automatic local persistent fallback in development mode)
-- **Testing:** Jest, Supertest, mongodb-memory-server (backend), Vitest, React Testing Library (frontend)
+- **Testing:** Jest, Supertest, `mongodb-memory-server` (backend), Vitest, React Testing Library (frontend)
 
-## Setup & Commands
-1. Install dependencies: npm install && npm --prefix server install && npm --prefix client install
-2. Copy server/.env.example to server/.env and configure PORT, MONGO_URI, JWT_SECRET, JWT_EXPIRES_IN, and CLIENT_URL.
-3. Start full-stack dev servers: npm run dev
-4. Run backend integration tests: npm run test:backend
-5. Run frontend unit tests: npm run test:frontend
-6. Build frontend for production: npm run build
+## Application Architecture
 
-## REST API Endpoints (/api/v1)
-- **Auth:** POST /auth/register, POST /auth/login, POST /auth/logout, GET /auth/me, PATCH /auth/me
-- **Projects:** GET /projects, POST /projects, GET /projects/:id, PATCH /projects/:id, DELETE /projects/:id, POST /projects/:id/members, DELETE /projects/:id/members/:userId
-- **Tasks & Comments:** POST /projects/:projectId/tasks, GET /projects/:projectId/tasks, GET /tasks/:id, PATCH /tasks/:id, DELETE /tasks/:id, POST /tasks/:id/assign, GET /tasks/:id/comments, POST /tasks/:id/comments, PATCH /comments/:id, DELETE /comments/:id
-- **Dashboard:** GET /dashboard/summary
+TaskFlow uses a decoupled client-server architecture: the React SPA communicates with a versioned REST API (`/api/v1`) using cookie-based authentication (`withCredentials: true`) and CSRF header injection, while Express controllers enforce project-level RBAC before querying MongoDB via Mongoose.
+
+```text
+Taskflow/
+├── client/                     # React + Vite + Tailwind CSS v4 frontend
+│   ├── src/
+│   │   ├── api/client.js       # Axios instance with credentials & X-CSRF-Token interceptor
+│   │   ├── components/         # Shared layout and navigation shell
+│   │   ├── context/            # Global AuthContext (useReducer + session hydration)
+│   │   ├── pages/              # Login, Register, Dashboard, Projects, Kanban Board, Settings
+│   │   └── test/               # Vitest + React Testing Library unit tests
+│   └── vite.config.js          # Dev proxy (/api -> localhost:5000) & test configuration
+├── server/                     # Express + Mongoose REST API
+│   ├── src/
+│   │   ├── config/db.js        # MongoDB connection helper (with local dev fallback)
+│   │   ├── middleware/         # verifyToken, verifyCsrf, requireRole, Joi validate, errorHandler
+│   │   ├── models/             # User, Project, Task, Comment Mongoose schemas
+│   │   ├── routes/             # auth, projects, tasks, comments, dashboard endpoints
+│   │   ├── utils/              # Project ownership & membership authorization helpers
+│   │   ├── app.js              # Express app setup (imported by Supertest)
+│   │   └── server.js           # HTTP server bootstrap
+│   └── tests/                  # Jest + Supertest integration tests
+├── docs/screenshots/           # Application UI screenshots
+└── package.json                # Root workspace scripts (dev, test:backend, test:frontend, build)
