@@ -11,3 +11,5 @@ Thumbs.db
 .code0/
 .vscode/
 .idea/
+
+server/.mongo-data/
